@@ -56,12 +56,30 @@ function addContrast(value: number, contrast: number): number {
     return Math.min(Math.max(value * contrast, -1), 1);
 }
 
+function squaredDistance(a: number[], b: number[]): number {
+    return a.reduce((sum, ai, i) => sum + (ai - b[i]) ** 2, 0);
+}
+
+function hueToRGB(hue: number): [number, number, number] {
+    const f = (n: number): number => {
+        const k = (n + hue / 60) % 6;
+        return 1 - Math.max(0, Math.min(k, 4 - k, 1));
+    }
+    return [f(5), f(3), f(1)]
+}
+
 const canvas = document.querySelector("canvas")! as HTMLCanvasElement;
 const ctx = canvas.getContext("2d") as CanvasRenderingContext2D;
 
 const [width, height] = [canvas.width, canvas.height];
 
-const layers = new Array(3).fill(0).map((_, i) => getOctaves(4));
+const numDimensions = 3;
+const numBiomes = 6;
+
+const layers = new Array(numDimensions).fill(0).map(_ => getOctaves(4));
+
+const biomeCentroids = new Array(numBiomes).fill(0).map(_ => new Array(numDimensions).fill(0).map(_ => 2 * Math.random() - 1));
+console.log(biomeCentroids);
 
 const imageData = ctx.createImageData(width, height);
 
@@ -70,10 +88,13 @@ const contrast = 1.5;
 for (let x = 0; x < width; x++) {
     for (let y = 0; y < height; y++) {
         const i = (x + y * width) * 4;
-        //(addContrast(layers[2]!(x / width, y / width), 1.5) + 1) * 128;
-        imageData.data[i] = (Math.round((layers[0]!(x / width, y / width) + 1) / 2)) * 255;
-        imageData.data[i + 1] = (Math.round((layers[1]!(x / width, y / width) + 1) / 2)) * 255;
-        imageData.data[i + 2] = (Math.round((layers[2]!(x / width, y / width) + 1) / 2)) * 255;
+        const point = Array.from({ length: numDimensions }).map((_, j) => layers[j](x / width, y / width));
+        const minIndex = Array.from({ length: numBiomes }).map((_, j) => j).reduce((minIndex, currentIndex) => squaredDistance(biomeCentroids[currentIndex]!, point) < squaredDistance(biomeCentroids[minIndex], point) ? currentIndex : minIndex);
+        const hue = 360 * minIndex / numBiomes;
+        const [r, g, b] = hueToRGB(hue);
+        imageData.data[i] = r*255;
+        imageData.data[i + 1] = g*255;
+        imageData.data[i + 2] = b*255;
         imageData.data[i + 3] = 255;
     }
 }

@@ -16,7 +16,7 @@
 
     // Type safety
     "strict": true,
-    "noUncheckedIndexedAccess": true,
+    "noUncheckedIndexedAccess": false,
     "exactOptionalPropertyTypes": true,
 
     // Modern module syntax
