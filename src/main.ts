@@ -70,10 +70,10 @@ const contrast = 1.5;
 for (let x = 0; x < width; x++) {
     for (let y = 0; y < height; y++) {
         const i = (x + y * width) * 4;
-
-        imageData.data[i] = (addContrast(layers[0]!(x / width, y / width), 1.5) + 1) * 128;
-        imageData.data[i + 1] = (addContrast(layers[1]!(x / width, y / width), 1.5) + 1) * 128;
-        imageData.data[i + 2] = (addContrast(layers[2]!(x / width, y / width), 1.5) + 1) * 128;
+        //(addContrast(layers[2]!(x / width, y / width), 1.5) + 1) * 128;
+        imageData.data[i] = (Math.round((layers[0]!(x / width, y / width) + 1) / 2)) * 255;
+        imageData.data[i + 1] = (Math.round((layers[1]!(x / width, y / width) + 1) / 2)) * 255;
+        imageData.data[i + 2] = (Math.round((layers[2]!(x / width, y / width) + 1) / 2)) * 255;
         imageData.data[i + 3] = 255;
     }
 }
